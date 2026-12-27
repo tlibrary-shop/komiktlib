@@ -200,7 +200,7 @@ async function runTests() {
   );
 
   // Find a valid slug
-  let testSlug = 'komik-one-piece-indo';
+  let testSlug = 'black-out';
   if (terRes.body?.items && Array.isArray(terRes.body.items) && terRes.body.items[0]?.mangaSlug) {
     testSlug = terRes.body.items[0].mangaSlug;
   }
@@ -219,10 +219,10 @@ async function runTests() {
 
   // 10. Detail Komik (One Piece Indo)
   const opDetailRes = await testEndpoint(
-    'Detail Komik (One Piece)',
-    '/detail-komik/komik-one-piece-indo',
+    'Detail Komik (Known Source Sample)',
+    '/detail-komik/black-out',
     (data) => {
-      if (!data.title) throw new Error('Missing title in One Piece detail');
+      if (!data.title) throw new Error('Missing title in sample detail');
       if (!Array.isArray(data.chapters) || data.chapters.length === 0)
         throw new Error('Chapters array empty');
     }
