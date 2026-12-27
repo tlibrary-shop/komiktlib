@@ -85,7 +85,27 @@ function formatMangaCard($, el) {
 
 function parseMangaList(html, context) {
   const $ = cheerio.load(html);
-  const elements = $('.bge:has(a[href*="/manga/"]), article:has(a[href*="/manga/"])').toArray();
+  let elements = $('.bge:has(a[href*="/manga/"]), article:has(a[href*="/manga/"]), li:has(a[href*="/manga/"])').toArray();
+
+  // Komiku.to memakai kartu yang tidak selalu menggunakan class .bge.
+  // Cari parent terdekat dari setiap link manga yang juga memuat thumbnail.
+  if (!elements.length) {
+    const seenCards = new Set();
+    $('a[href*="/manga/"]').each((_, link) => {
+      let node = link;
+      for (let depth = 0; depth < 7 && node; depth += 1) {
+        const candidate = $(node);
+        if (candidate.find("img").length) {
+          if (!seenCards.has(node)) {
+            seenCards.add(node);
+            elements.push(node);
+          }
+          break;
+        }
+        node = node.parent;
+      }
+    });
+  }
   const seen = new Set();
   const results = elements
     .map((el) => formatMangaCard($, el))
@@ -107,7 +127,9 @@ function parseMangaList(html, context) {
 
 async function scrapeMangaData(page = 1) {
   const validPage = Math.max(1, parseInt(page, 10) || 1);
-  const pageUrl = `${BASE_URL}/pustaka/page/${validPage}/`;
+  const pageUrl = validPage > 1
+    ? `${BASE_URL}/pustaka/a-z?page=${validPage}`
+    : `${BASE_URL}/pustaka/a-z`;
   const html = await getFragmentHtml(pageUrl, `GET /pustaka/page/${validPage}`);
 
   return {
