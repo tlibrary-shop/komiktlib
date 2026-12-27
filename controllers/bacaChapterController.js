@@ -204,7 +204,7 @@ const getBacaChapter = async (req, res) => {
       const isKomikuCdn = /(?:cdn|img|image|images|static)\.komiku\.(?:org|to|plus)\//i.test(src);
       if (!isImageFile && !isKomikuCdn) return;
       images.push({
-        src: src.replace("thumbnail.komiku.to", "thumbnail.komiku.org"),
+        src,
         alt: normalizeText(alt),
         id: normalizeText(id),
         fallbackSrc: src
