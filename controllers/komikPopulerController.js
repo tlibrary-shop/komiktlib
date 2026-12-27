@@ -1,7 +1,7 @@
-const { apiGet, listItems, mapComic, hasNext } = require("./komikuApi");
+const { apiGet, listItems, mapComic, hasNext, taxonomyParam } = require("./komikuApi");
 async function load(type, page) {
   const params = { sort: "popular", page };
-  if (type) params.type = type.toLowerCase();
+  if (type) Object.assign(params, await taxonomyParam(type.toLowerCase()));
   const response = await apiGet("/comics", params);
   return { title: type ? `${type} Populer` : "Komik Populer", items: listItems(response).map(mapComic), hasNextPage: hasNext(response) };
 }
