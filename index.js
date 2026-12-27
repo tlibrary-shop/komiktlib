@@ -3,7 +3,7 @@ const path = require("path");
 const axios = require("axios");
 const swaggerUi = require("swagger-ui-express");
 const swaggerJsDoc = require("swagger-jsdoc");
-const { requestHeaders, httpsAgent } = require("./controllers/scraperUtils");
+const { BASE_URL, requestHeaders, httpsAgent } = require("./controllers/scraperUtils");
 
 // Tambahkan penanganan error global
 process.on("uncaughtException", (err) => {
@@ -94,20 +94,17 @@ app.get("/image-proxy", async (req, res) => {
     if (!rawUrl) {
       return res.status(400).json({ error: "Parameter url tidak boleh kosong." });
     }
-    // thumbnail.komiku.to sering timeout/unreachable, redirect/ganti ke komiku.org
-    rawUrl = rawUrl.replace(/thumbnail\.komiku\.to/gi, "thumbnail.komiku.org");
-
     const imageUrl = new URL(rawUrl);
     const requestedReferer = req.query.referer
-      ? new URL(req.query.referer, "https://komiku.org/")
-      : new URL("https://komiku.org/");
+      ? new URL(req.query.referer, `${BASE_URL}/`)
+      : new URL(`${BASE_URL}/`);
     const isPlusImage = /(^|\.)komiku\.plus$/i.test(imageUrl.hostname);
     const referer =
       isPlusImage
         ? "https://komiku.plus/"
-        : requestedReferer.hostname === "komiku.org"
+        : requestedReferer.hostname === new URL(BASE_URL).hostname
           ? requestedReferer.toString()
-          : "https://komiku.org/";
+          : `${BASE_URL}/`;
     const isAllowedHost =
       /(^|\.)komiku\.(org|to|id|me|co|plus)$/i.test(imageUrl.hostname);
 
