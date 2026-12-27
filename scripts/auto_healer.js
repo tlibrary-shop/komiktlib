@@ -150,13 +150,20 @@ async function main() {
 
     // Fetch snapshot HTML terbaru
     let sampleHtml = '';
+    let snapshotAvailable = true;
     try {
       console.log(`[Healer] Mengambil snapshot HTML terbaru dari: ${matched.targetUrl}`);
       sampleHtml = await fetchHtml(matched.targetUrl, { timeout: 15000 });
+      if (/data-boot=/i.test(sampleHtml) && /Terjadi kesalahan|Periksa koneksi internet/i.test(sampleHtml)) {
+        console.warn('[Auto-Healer] Snapshot berisi halaman error Komiku, bukan data katalog. Perbaikan AI dilewati agar parser tidak diubah berdasarkan HTML error.');
+        continue;
+      }
       sampleHtml = sampleHtml.slice(0, 45000); // Ambil 45KB pertama yang memuat struktur relevan
     } catch (e) {
+      snapshotAvailable = false;
       console.error(`Gagal mengambil HTML snapshot: ${e.message}`);
     }
+    if (!snapshotAvailable) continue;
 
     const currentCode = fs.readFileSync(controllerPath, 'utf8');
 
@@ -184,7 +191,7 @@ Requirements:
 
     try {
       const fixedCode = await callSumopodAI(prompt);
-      if (fixedCode && fixedCode.includes('function') || fixedCode.includes('=>')) {
+      if (fixedCode && (fixedCode.includes('function') || fixedCode.includes('=>'))) {
         // Backup original
         fs.writeFileSync(`${controllerPath}.bak`, currentCode);
         fs.writeFileSync(controllerPath, fixedCode, 'utf8');

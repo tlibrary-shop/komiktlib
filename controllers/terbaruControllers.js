@@ -274,9 +274,9 @@ const getTerbaru = async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const typeFilter = normalizeText(req.query.tipe || "").toLowerCase();
     const typeQuery = /^(manga|manhwa|manhua)$/.test(typeFilter) ? `&tipe=${encodeURIComponent(typeFilter)}` : "";
-    const pageUrl = `${BASE_URL}/pustaka/page/${page}/?orderby=modified&sorttime=all${typeQuery}`;
-    // Komiku sekarang memuat daftar pustaka melalui request HTMX.
-    // Fetch shell saja menghasilkan HTML tanpa kartu komik sehingga parser kosong.
+    const pageUrl = page > 1 ? `${BASE_URL}/?page=${page}` : `${BASE_URL}/`;
+    // Komiku.to menampilkan feed terbaru langsung pada beranda.
+    // Jika halaman menyediakan fragment HTMX, ambil fragment tersebut.
     const data = await getTerbaruFragmentHtml(pageUrl);
 
     let komikTerbaru = parseTerbaruHtml(data);

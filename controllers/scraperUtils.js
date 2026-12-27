@@ -1,7 +1,7 @@
 const https = require("https");
 const axios = require("axios");
 
-const BASE_URL = "https://komiku.org";
+const BASE_URL = "https://komiku.to";
 const PLACEHOLDER_IMAGE_RE = /\/asset\/img\/lazy\.jpg/i;
 
 const httpsAgent = new https.Agent({
@@ -44,6 +44,10 @@ async function fetchHtml(url, options = {}, retries = 2) {
       },
       timeout: options.timeout || 15000,
     });
+
+    if (typeof data === "string" && /data-boot=/i.test(data) && /Terjadi kesalahan|Periksa koneksi internet/i.test(data)) {
+      throw new Error("Komiku mengirim halaman error, bukan halaman data. Periksa akses ke komiku.to.");
+    }
 
     return data;
   } catch (err) {
@@ -95,7 +99,7 @@ function getImageUrl($, imgElement) {
   const absoluteUrl = getAbsoluteUrl(src);
   if (!absoluteUrl) return null;
 
-  return absoluteUrl.replace(/thumbnail\.komiku\.to/gi, "thumbnail.komiku.org");
+  return absoluteUrl;
 }
 
 function extractMangaSlug(url) {

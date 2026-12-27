@@ -135,8 +135,9 @@ function scrapeKomikSection($, sectionSelector, fallbackTitle, typeFilter = "") 
 
 async function loadPopularPage(page = 1, typeFilter = "") {
   const validPage = Math.max(1, parseInt(page, 10) || 1);
-  const typeQuery = typeFilter ? `&tipe=${encodeURIComponent(typeFilter.toLowerCase())}` : "";
-  const pageUrl = `${BASE_URL}/pustaka/page/${validPage}/?orderby=meta_value_num&sorttime=all${typeQuery}`;
+  const pageUrl = validPage > 1
+    ? `${BASE_URL}/pustaka/popular/daily?page=${validPage}`
+    : `${BASE_URL}/pustaka/popular/daily`;
 
   // Komiku memuat isi pustaka lewat HTMX. Ambil fragment yang berisi kartu,
   // bukan HTML shell-nya.
