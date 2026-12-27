@@ -63,8 +63,15 @@ function mapComic(comic) {
     apiChapterLink: slug && chapterNumber !== "" ? `/baca-chapter/${slug}/${String(chapterNumber).replace(".", "-")}` : null,
     originalChapterLink: slug && chapterNumber !== "" ? `${BASE_URL}/${slug}-chapter-${String(chapterNumber).replace(".", "-")}/` : null,
     latestChapterLink: slug && chapterNumber !== "" ? `${BASE_URL}/${slug}-chapter-${String(chapterNumber).replace(".", "-")}/` : null,
-    isColored: false,
+    isColored: getGenres(comic).some((genre) => /berwarna|colored/i.test(genre)),
   };
+}
+async function taxonomyParam(termSlug) {
+  const response = await apiGet("/taxonomies");
+  const groups = Array.isArray(response) ? response : response?.taxonomies || [];
+  const match = groups.flatMap((group) => (group.terms || []).map((term) => ({ group, term })))
+    .find(({ term }) => term.slug === termSlug);
+  return match ? { [match.group.key]: match.term.slug } : {};
 }
 function listItems(data) { return Array.isArray(data?.items) ? data.items : []; }
 function hasNext(data) {
@@ -79,4 +86,4 @@ function chapterNumber(chapter) {
 function chapterApiLink(slug, chapter) {
   return `/baca-chapter/${slug}/${chapterNumber(chapter).replace(".", "-")}`;
 }
-module.exports = { API_BASE, apiGet, getThumbnail, getType, getGenres, getStats, mapComic, listItems, hasNext, chapterNumber, chapterApiLink };
+module.exports = { API_BASE, apiGet, getThumbnail, getType, getGenres, getStats, mapComic, listItems, hasNext, chapterNumber, chapterApiLink, taxonomyParam };
