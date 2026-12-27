@@ -150,6 +150,7 @@ async function main() {
 
     // Fetch snapshot HTML terbaru
     let sampleHtml = '';
+    let snapshotAvailable = true;
     try {
       console.log(`[Healer] Mengambil snapshot HTML terbaru dari: ${matched.targetUrl}`);
       sampleHtml = await fetchHtml(matched.targetUrl, { timeout: 15000 });
@@ -159,8 +160,10 @@ async function main() {
       }
       sampleHtml = sampleHtml.slice(0, 45000); // Ambil 45KB pertama yang memuat struktur relevan
     } catch (e) {
+      snapshotAvailable = false;
       console.error(`Gagal mengambil HTML snapshot: ${e.message}`);
     }
+    if (!snapshotAvailable) continue;
 
     const currentCode = fs.readFileSync(controllerPath, 'utf8');
 
