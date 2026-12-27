@@ -106,7 +106,7 @@ app.get("/image-proxy", async (req, res) => {
           ? requestedReferer.toString()
           : `${BASE_URL}/`;
     const isAllowedHost =
-      /(^|\.)komiku\.(org|to|id|me|co|plus)$/i.test(imageUrl.hostname);
+      /(^|\.)komiku\.(org|to|id|me|co|plus)$/i.test(imageUrl.hostname) || /(^|\.)mangaku\.top$/i.test(imageUrl.hostname);
 
     if (!isAllowedHost) {
       return res.status(400).json({ error: "Domain gambar tidak diizinkan." });
